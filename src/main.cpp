@@ -8,8 +8,8 @@
 // Schalter AUS  -> Aus-Befehl, danach schweigt der Nano (wie das Original-Bedienteil).
 //
 // Verdrahtung (siehe docs/switch-unit.md):
-//   D2  = RX   blaue Leitung ueber 470 Ohm
-//   D3  = TX   ueber 1 k an Basis BC547; Kollektor ueber 470 Ohm an blau, Emitter GND.  INVERTIERT: D3 HIGH = Leitung LOW
+//   D2  = RX   blaue Leitung ueber 470 Ohm (EIN gemeinsamer Widerstand fuer D2 und Kollektor)
+//   D3  = TX   ueber 1 k an Basis BC547; Kollektor direkt an D2 (kein zweiter Widerstand), Emitter GND.  INVERTIERT: D3 HIGH = Leitung LOW
 //   D5  = Schalter nach GND (INPUT_PULLUP), geschlossen = EIN
 //   D13 = Status-LED (onboard); D6 = optionaler Ausgang fuer Schalterlampe (gleiches Muster, ueber Vorwiderstand)
 //   D4  = Dummy-TX der SoftwareSerial, NICHT beschalten

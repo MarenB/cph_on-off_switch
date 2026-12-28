@@ -6,8 +6,8 @@ Der Nano ersetzt das Original-Bedienteil (nur EIN Master am Draht, Bedienteil ab
 ## Verdrahtung
 | Nano | Anschluss |
 |---|---|
-| D2 (RX) | blauer Draht ueber 470 Ohm |
-| D3 (TX) | 1 kOhm -> Basis BC547; Emitter GND; Kollektor ueber 470 Ohm an blau (TX ist invertiert: D3 HIGH = Leitung LOW) |
+| D2 (RX) | Knoten K: blauer Draht ueber 470 Ohm (EIN gemeinsamer Widerstand fuer D2 und Kollektor) |
+| D3 (TX) | 1 kOhm -> Basis BC547; Emitter GND; Kollektor direkt an Knoten K, also an D2 (kein zweiter Widerstand) (TX ist invertiert: D3 HIGH = Leitung LOW) |
 | D5 | Schalter nach GND (geschlossen = EIN) |
 | D13 / D6 | Status-LED onboard / optional Schalterlampe (mit Vorwiderstand) |
 | GND | schwarz (Heizungsmasse) |
