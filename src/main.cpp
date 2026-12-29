@@ -3,36 +3,40 @@
 
 // Sunster-Standheizung: Ein-/Aus-Schalter statt Original-Bedienteil (Arduino Nano, 5 V)
 //
-// Der Nano ist der EINZIGE Master am blauen Draht (Original-Bedienteil abziehen!).
-// Schalter EIN  -> Heizung startet auf fester Stufe (STAGE).
-// Schalter AUS  -> Aus-Befehl, danach schweigt der Nano (wie das Original-Bedienteil).
+// Schalter im Armaturenbrett EIN -> DC/DC und Nano bekommen Strom, Relais legt Blau vom Display auf den Nano,
+//                                   Nano haelt seine Versorgung selbst und startet die Heizung auf Stufe STAGE.
+// Schalter AUS -> Nano laeuft ueber die Selbsthaltung weiter und sendet Aus, bis die Heizung "aus" bestaetigt.
+//                 Erst dann geht Blau ans Display zurueck und der Nano schaltet sich selbst ab.
 //
-// Verdrahtung (siehe docs/switch-unit.md):
+// Verdrahtung (siehe docs/wiring-and-behavior.md):
 //   D2  = RX   blaue Leitung ueber 470 Ohm (EIN gemeinsamer Widerstand fuer D2 und Kollektor)
-//   D3  = TX   ueber 1 k an Basis BC547; Kollektor direkt an D2 (kein zweiter Widerstand), Emitter GND.  INVERTIERT: D3 HIGH = Leitung LOW
-//   D5  = Schalter nach GND (INPUT_PULLUP), geschlossen = EIN
+//   D3  = TX   ueber 1 k an Basis BC547; Kollektor direkt an D2, Emitter GND.  INVERTIERT: D3 HIGH = Leitung LOW
+//   D5  = geschaltete 24 V ueber Spannungsteiler 47 k / 10 k, HIGH = EIN
+//   D7  = Relais Selbsthaltung (parallel zum Schalter), D8 = Relais Blau (Ruhe = Display, angezogen = Nano)
 //   D13 = Status-LED (onboard); D6 = optionaler Ausgang fuer Schalterlampe (gleiches Muster, ueber Vorwiderstand)
 //   D4  = Dummy-TX der SoftwareSerial, NICHT beschalten
 //
-// Protokoll: docs/protocol-notes.md. Die Sendefolgen sind aus Mitschnitten abgeleitet und NOCH NICHT an der Heizung getestet.
-// LED: aus = Heizung aus | Dauerlicht = Heizung startet, laeuft oder laeuft nach (COOLDOWN_LED_MS nach Aus)
-//      Blinken = Fehler (keine Antwort, Start misslungen, Heizung hat von selbst abgeschaltet, Schalter war beim Booten EIN);
-//      Fehler loest man durch Schalter aus und wieder ein.
-// USB-Seriell (115200) gibt nur Textmeldungen zur Diagnose aus, wird im Betrieb nicht gebraucht.
+// Protokoll: docs/protocol-notes.md im Projekt heater_bridge.
+// LED: Dauerlicht = Heizung startet, laeuft oder wird ausgeschaltet
+//      Blinken = Fehler (keine Antwort, Start misslungen, Heizung selbst abgeschaltet, Aus nicht bestaetigt)
+// USB-Seriell (115200): Zustand sowie Spannung und Byte [15] der Heizung bei jeder Aenderung.
 
 // ---- Einstellungen --------------------------------------------------------
 static const uint8_t STAGE = 3;                   // feste Leistungsstufe 1..5 (1..3 und 5 in Mitschnitten gesehen)
-static const bool    START_IF_ON_AT_BOOT = false; // false: nach Spannungswiederkehr erst Schalter aus/ein verlangen
-static const uint8_t START_TRIES = 3;             // Ein-Befehl so oft senden, bis die Heizung "an" meldet
-static const uint8_t OFF_BURST = 5;               // Aus-Befehl so oft wiederholen (wie das Bedienteil)
+static const bool    START_IF_ON_AT_BOOT = true;  // noetig, weil der Schalter auch die Versorgung einschaltet.
+                                                  // ACHTUNG: startet auch, wenn die Spannung bei Schalter EIN wiederkehrt
+// RELAY_ON (HIGH/LOW) steht in platformio.ini, gilt auch fuer den Leitungstest
+static const uint8_t START_TRIES = 6;             // Ein-Befehl so oft senden, bis die Heizung "an" meldet (sie antwortet nur auf jeden 2. Rahmen)
+static const uint8_t OFF_CONFIRMS = 2;            // so viele Antworten "aus" hintereinander, bevor der Nano sich abschaltet
+static const uint32_t OFF_WARN_MS = 15000;        // Aus so lange nicht bestaetigt: LED blinkt, es wird weiter gesendet
 static const uint32_t NOREPLY_MS = 15000;         // ohne Antwort so lange: Fehler anzeigen
-static const uint32_t COOLDOWN_LED_MS = 300000;   // LED nach Aus-Befehl noch so lange Dauerlicht (Nachlauf; Dauer GESCHAETZT, Bus ist dann still)
 // ---------------------------------------------------------------------------
 
-static const uint8_t PIN_RX = 2, PIN_TX = 3, PIN_DUMMY_TX = 4, PIN_SW = 5, PIN_LED = 13, PIN_LAMP = 6;
+static const uint8_t PIN_RX = 2, PIN_TX = 3, PIN_DUMMY_TX = 4, PIN_SW = 5, PIN_LED = 13, PIN_LAMP = 6, PIN_HOLD = 7, PIN_BLUE = 8;
 static const uint8_t REQ_LEN = 16, RSP_LEN = 57, MAX_LEN = 64;
 static const uint16_t BIT_US = 207;               // 4800 Baud = 208,3 us minus Schleifen-Overhead
 static const uint32_t POLL_MS = 1100;
+static const uint16_t RELAY_SETTLE_MS = 200;      // nach dem Anziehen warten, bevor gesendet wird
 static const uint16_t BYTE_GAP_MS = 20;
 static const uint16_t DEBOUNCE_MS = 50;
 static const uint8_t OFF_REPORTS_TO_FAULT = 3;    // so viele Antworten "aus" hintereinander im Betrieb = Heizung hat selbst abgeschaltet
@@ -44,8 +48,7 @@ static SoftwareSerial sig(PIN_RX, PIN_DUMMY_TX);
 static State state = S_IDLE;
 static bool swOn = false, swRaw = false;
 static uint32_t swChangeMs = 0, lastPollMs = 0, lastByteMs = 0, lastRspMs = 0, stateSinceMs = 0;
-static uint8_t tries = 0, offLeft = 0, offReports = 0;
-static uint32_t offDoneMs = 0;
+static uint8_t tries = 0, offReports = 0;
 static bool offFirst = false, heaterOn = false, haveRsp = false;
 
 static uint8_t buf[MAX_LEN];
@@ -80,7 +83,10 @@ static void sendFrame(uint8_t cmd, uint8_t run, uint8_t st, uint8_t b13) {
   bufN = 0; want = 0;
 }
 
+static void relay(uint8_t pin, bool on) { digitalWrite(pin, on ? RELAY_ON : !RELAY_ON); }
+
 static void setState(State s, const __FlashStringHelper *why) {
+  if (s != S_IDLE) { relay(PIN_HOLD, true); relay(PIN_BLUE, true); }
   state = s; stateSinceMs = millis();
   Serial.print(F("state ")); Serial.print((uint8_t)s); Serial.print(F(" ")); Serial.println(why);
 }
@@ -93,6 +99,12 @@ static void onFrame(const uint8_t *b, uint8_t n) {
     heaterOn = b[4] != 0;
     haveRsp = true;
     lastRspMs = millis();
+    static uint8_t last4 = 0xFF, last15 = 0xFF, last51 = 0xFF;
+    if (b[4] != last4 || b[15] != last15 || b[51] != last51) {   // [50..51] vermutlich Bordspannung, [15] unbekannt
+      last4 = b[4]; last15 = b[15]; last51 = b[51];
+      Serial.print(F("heater on=")); Serial.print(b[4]); Serial.print(F(" b15=")); Serial.print(b[15]);
+      Serial.print(F(" volt=")); Serial.println(((uint16_t)b[50] << 8 | b[51]) / 10.0, 1);
+    }
   }
 }
 
@@ -108,22 +120,21 @@ static void onByte(uint8_t c) {
 }
 
 static void readSwitch(uint32_t now) {
-  bool raw = digitalRead(PIN_SW) == LOW;          // geschlossen = EIN
+  bool raw = digitalRead(PIN_SW) == HIGH;          // geschlossen = EIN
   if (raw != swRaw) { swRaw = raw; swChangeMs = now; }
   if (now - swChangeMs < DEBOUNCE_MS || raw == swOn) return;
   swOn = raw;
-  lastPollMs = now - POLL_MS;                     // Reaktion sofort, nicht erst im naechsten Zyklus
-  if (swOn) {
-    tries = 0; haveRsp = false; offReports = 0;
-    setState(S_STARTING, F("switch on"));
-  } else {
-    if (state != S_IDLE) { offLeft = OFF_BURST; offFirst = true; setState(S_STOPPING, F("switch off")); }
-  }
+  // Reaktion sofort; aus dem Ruhezustand erst die Relais anziehen lassen
+  lastPollMs = now - POLL_MS + (state == S_IDLE ? RELAY_SETTLE_MS : 0);
+  haveRsp = false; offReports = 0;
+  if (swOn) { tries = 0; setState(S_STARTING, F("switch on")); }
+  else if (state != S_IDLE) { offFirst = true; setState(S_STOPPING, F("switch off")); }
 }
 
 static void protocolLoop(uint32_t now) {
   if (now - lastPollMs < POLL_MS) return;
-  if (bufN || now - lastByteMs < 30) return;      // Antwort der Heizung laeuft noch
+  if (now - lastByteMs < 30) return;              // Antwort der Heizung laeuft noch
+  bufN = 0; want = 0;                             // abgebrochenen Rahmen verwerfen, sonst wuerde nie wieder gesendet (auch kein Aus)
   lastPollMs = now;
 
   switch (state) {
@@ -143,10 +154,19 @@ static void protocolLoop(uint32_t now) {
         else sendFrame(0x02, 0x06, 0x02, 0x0A);   // normale Abfrage im Betrieb (gemessen)
       }
       break;
-    case S_STOPPING:
+    case S_STOPPING:                              // Aus senden, bis die Heizung es bestaetigt, notfalls endlos
+      if (haveRsp) offReports = heaterOn ? 0 : offReports + 1;
+      haveRsp = false;
+      if (offReports >= OFF_CONFIRMS) {
+        setState(S_IDLE, F("off confirmed"));
+        Serial.flush();
+        relay(PIN_BLUE, false);                   // zuerst Blau zurueck ans Display
+        delay(RELAY_SETTLE_MS);
+        relay(PIN_HOLD, false);                   // ab hier ohne Strom (ausser an USB)
+        break;
+      }
       if (offFirst) { sendFrame(0x06, 0x04, 0x00, 0x00); offFirst = false; }   // wie ablauf3: erst 04/00, b13=00
       else          { sendFrame(0x06, 0x05, 0x00, 0x0A); }
-      if (offLeft && --offLeft == 0) { offDoneMs = millis(); setState(S_IDLE, F("off sent")); }
       break;
     default:                                      // IDLE und FAULT: nichts senden
       break;
@@ -157,31 +177,35 @@ static void ledLoop(uint32_t now) {
   bool on = false;
   switch (state) {
     case S_STARTING:
-    case S_RUNNING:
-    case S_STOPPING: on = true; break;
+    case S_RUNNING:  on = true; break;
+    case S_STOPPING: on = now - stateSinceMs < OFF_WARN_MS || ((now / 125) & 1); break;
     case S_FAULT:    on = (now / 125) & 1; break;
-    default: on = offDoneMs && now - offDoneMs < COOLDOWN_LED_MS; break;   // Nachlauf
+    default: break;
   }
   digitalWrite(PIN_LED, on);
   digitalWrite(PIN_LAMP, on);
 }
 
 void setup() {
+  relay(PIN_HOLD, false); relay(PIN_BLUE, false);  // Pegel vor OUTPUT setzen, damit kein Relais kurz anzieht
+  pinMode(PIN_HOLD, OUTPUT); pinMode(PIN_BLUE, OUTPUT);
   pinMode(PIN_TX, OUTPUT);
   txLine(false);                                  // Leitung zuerst frei lassen
-  pinMode(PIN_SW, INPUT_PULLUP);
+  pinMode(PIN_SW, INPUT);                        // kein Pull-up: die 10 k nach GND ziehen auf AUS
   pinMode(PIN_LED, OUTPUT);
   pinMode(PIN_LAMP, OUTPUT);
   pinMode(PIN_RX, INPUT);
   Serial.begin(115200);
   sig.begin(4800);
   delay(100);
-  swRaw = swOn = (digitalRead(PIN_SW) == LOW);
+  swRaw = swOn = (digitalRead(PIN_SW) == HIGH);
   swChangeMs = millis();
   Serial.println(F("heater-switch ready"));
-  if (swOn && !START_IF_ON_AT_BOOT) {
-    Serial.println(F("switch is ON at boot: turn off and on again to start"));
-    setState(S_FAULT, F("waiting for switch off"));   // Schalter war schon EIN: nicht starten
+  if (swOn && START_IF_ON_AT_BOOT) {
+    lastPollMs = millis() - POLL_MS + RELAY_SETTLE_MS;
+    setState(S_STARTING, F("switch on at boot"));
+  } else if (swOn) {
+    setState(S_FAULT, F("waiting for switch off"));
   }
 }
 

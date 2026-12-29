@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -60 1290 1040" font-family="Arial,sans-serif" font-size="15"><style>
+polyline{fill:none;stroke:#222;stroke-width:2.2}.p{stroke:#c62828}.f{stroke:#e07b00}.d{stroke:#1565c0;stroke-width:3}.w{stroke-width:4}
+rect{fill:#fff;stroke:#222;stroke-width:2}.b{fill:#f3f6fa}.v{fill:#fafafa;stroke:#999;stroke-dasharray:6 5}.t{fill:#fff;stroke:#222;stroke-width:2}
+.h{font-weight:bold}.s{font-size:13px}.title{font-size:22px;font-weight:bold}</style><rect y="-60" width="1290" height="1040" style="stroke:none"/><text x="40" y="-22" class="title" text-anchor="start">Sunster-Schalter mit Selbsthaltung, Bordnetz 24 V</text>
+<text x="40" y="2" class="" text-anchor="start">Alle GND-Symbole sind miteinander verbunden. Relais gezeichnet in Ruhe (Nano stromlos).</text>
+<text x="40" y="146" class="" text-anchor="start">+24 V</text>
+<polyline class="p" points="95,140 130,140"/>
+<rect class="r" x="130" y="130" width="60" height="20"/>
+<text x="160.0" y="124" class="" text-anchor="middle">F1 1 A</text>
+<polyline class="p" points="190,140 330,140"/>
+<circle cx="260" cy="140" r="5"/>
+<circle class="t" cx="330" cy="140" r="5"/>
+<circle class="t" cx="400" cy="140" r="5"/>
+<polyline class="k" points="334,137 394,114"/>
+<text x="365" y="165" class="" text-anchor="middle">S1 (1-polig)</text>
+<polyline class="p" points="400,140 490,140"/>
+<circle cx="450" cy="140" r="5"/>
+<path d="M490,128 L490,152 L512,140 z"/>
+<polyline class="k" points="513,128 513,152"/>
+<text x="502" y="172" class="" text-anchor="middle">1N4007</text>
+<polyline class="p" points="513,140 640,140"/>
+<circle cx="560" cy="140" r="5"/>
+<polyline class="p" points="260,140 260,60 330,60"/>
+<circle class="t" cx="330" cy="60" r="5"/>
+<circle class="t" cx="400" cy="60" r="5"/>
+<polyline class="k" points="334,57 394,34"/>
+<polyline class="p" points="400,60 560,60 560,140"/>
+<text x="326" y="82" class="s" text-anchor="end">COM</text>
+<text x="404" y="82" class="s" text-anchor="start">NO</text>
+<text x="365" y="100" class="" text-anchor="middle">Relais 1 (Selbsthaltung)</text>
+<polyline class="k" points="450,140 450,430 600,430"/>
+<rect class="r" x="440" y="270" width="20" height="50"/>
+<text x="468" y="300" class="" text-anchor="start">47 kΩ</text>
+<circle cx="450" cy="430" r="5"/>
+<polyline class="k" points="450,430 450,475"/>
+<rect class="r" x="440" y="440" width="20" height="34"/>
+<text x="468" y="463" class="" text-anchor="start">10 kΩ</text>
+<polyline class="k" points="450,474 450,486"/>
+<polyline class="k" points="437,486 463,486"/>
+<polyline class="k" points="442,491 458,491"/>
+<polyline class="k" points="447,496 453,496"/>
+<text x="436" y="425" class="s" text-anchor="end">S1 zu: ca. 4,2 V = EIN</text>
+<rect class="b" x="640" y="100" width="180" height="130" rx="6"/>
+<text x="730.0" y="124" class="h" text-anchor="middle">DC/DC 24 V → 5 V</text>
+<text x="650" y="145" class="" text-anchor="start">IN+</text>
+<text x="650" y="195" class="" text-anchor="start">IN−</text>
+<polyline class="k" points="640,190 610,190"/>
+<polyline class="k" points="610,190 610,202"/>
+<polyline class="k" points="597,202 623,202"/>
+<polyline class="k" points="602,207 618,207"/>
+<polyline class="k" points="607,212 613,212"/>
+<text x="810" y="145" class="" text-anchor="end">OUT+</text>
+<text x="810" y="195" class="" text-anchor="end">OUT−</text>
+<polyline class="k" points="820,190 850,190"/>
+<polyline class="k" points="850,190 850,202"/>
+<polyline class="k" points="837,202 863,202"/>
+<polyline class="k" points="842,207 858,207"/>
+<polyline class="k" points="847,212 853,212"/>
+<polyline class="f" points="820,140 920,140 920,430"/>
+<text x="930" y="290" class="" text-anchor="start">+5 V</text>
+<rect class="b" x="600" y="380" width="200" height="340" rx="6"/>
+<text x="700.0" y="404" class="h" text-anchor="middle">Arduino Nano</text>
+<text x="610" y="435" class="" text-anchor="start">D5</text>
+<text x="610" y="535" class="" text-anchor="start">D2 (RX)</text>
+<text x="610" y="605" class="" text-anchor="start">D3 (TX)</text>
+<text x="790" y="435" class="" text-anchor="end">5V</text>
+<text x="790" y="475" class="" text-anchor="end">GND</text>
+<text x="790" y="545" class="" text-anchor="end">D7</text>
+<text x="790" y="585" class="" text-anchor="end">D8</text>
+<text x="790" y="675" class="" text-anchor="end">D6</text>
+<polyline class="f" points="800,430 1000,430"/>
+<circle cx="920" cy="430" r="5"/>
+<polyline class="k" points="800,470 1000,470"/>
+<circle cx="900" cy="470" r="5"/>
+<polyline class="k" points="900,470 900,482"/>
+<polyline class="k" points="887,482 913,482"/>
+<polyline class="k" points="892,487 908,487"/>
+<polyline class="k" points="897,492 903,492"/>
+<polyline class="k" points="800,540 1000,540"/>
+<polyline class="k" points="800,580 1000,580"/>
+<rect class="b" x="1000" y="380" width="240" height="240" rx="6"/>
+<text x="1120.0" y="404" class="h" text-anchor="middle">Relaismodul 2-Kanal, 5 V</text>
+<text x="1010" y="435" class="" text-anchor="start">VCC</text>
+<text x="1010" y="475" class="" text-anchor="start">GND</text>
+<text x="1010" y="545" class="" text-anchor="start">IN1  → Relais 1</text>
+<text x="1010" y="585" class="" text-anchor="start">IN2  → Relais 2</text>
+<polyline class="k" points="800,670 840,670"/>
+<rect class="r" x="840" y="660" width="60" height="20"/>
+<text x="870.0" y="654" class="" text-anchor="middle">390 Ω</text>
+<polyline class="k" points="900,670 950,670"/>
+<path d="M950,658 L950,682 L972,670 z"/>
+<polyline class="k" points="973,658 973,682"/>
+<polyline class="k" points="973,670 1010,670"/>
+<polyline class="k" points="1010,670 1010,682"/>
+<polyline class="k" points="997,682 1023,682"/>
+<polyline class="k" points="1002,687 1018,687"/>
+<polyline class="k" points="1007,692 1013,692"/>
+<text x="1030" y="675" class="" text-anchor="start">Schalter-LED (optional)</text>
+<polyline class="d" points="600,530 360,530"/>
+<circle cx="420" cy="530" r="5"/>
+<text x="428" y="520" class="" text-anchor="start">K</text>
+<rect class="r" x="300" y="520" width="60" height="20"/>
+<text x="330.0" y="514" class="" text-anchor="middle">470 Ω</text>
+<polyline class="k w" points="440,584 440,616"/>
+<polyline class="k" points="440,600 470,600"/>
+<polyline class="k" points="440,593 420,580 420,570"/>
+<polyline class="k" points="440,607 420,620 420,630"/>
+<path d="M420,620 l12,-1 l-6,-8 z"/>
+<polyline class="d" points="420,570 420,530"/>
+<polyline class="k" points="470,600 500,600"/>
+<rect class="r" x="500" y="590" width="60" height="20"/>
+<text x="530.0" y="584" class="" text-anchor="middle">1 kΩ</text>
+<polyline class="k" points="560,600 600,600"/>
+<polyline class="k" points="420,630 420,642"/>
+<polyline class="k" points="407,642 433,642"/>
+<polyline class="k" points="412,647 428,647"/>
+<polyline class="k" points="417,652 423,652"/>
+<text x="405" y="605" class="" text-anchor="end">BC547</text>
+<text x="408" y="578" class="s" text-anchor="end">C</text>
+<text x="408" y="632" class="s" text-anchor="end">E</text>
+<text x="456" y="592" class="s" text-anchor="start">B</text>
+<polyline class="d" points="300,530 240,530 240,745 400,745 400,790 370,790"/>
+<rect class="b" x="40" y="770" width="140" height="170" rx="6"/>
+<text x="110.0" y="794" class="h" text-anchor="middle">Heizung</text>
+<text x="170" y="825" class="" text-anchor="end">blau</text>
+<text x="170" y="885" class="" text-anchor="end">rot</text>
+<text x="170" y="915" class="" text-anchor="end">schwarz</text>
+<rect class="b" x="600" y="790" width="190" height="150" rx="6"/>
+<text x="695.0" y="814" class="h" text-anchor="middle">Display (Original)</text>
+<text x="610" y="855" class="" text-anchor="start">blau</text>
+<text x="610" y="885" class="" text-anchor="start">rot</text>
+<text x="610" y="915" class="" text-anchor="start">schwarz</text>
+<polyline class="d" points="180,820 290,820"/>
+<circle class="t" cx="290" cy="820" r="5"/>
+<circle class="t" cx="370" cy="790" r="5"/>
+<circle class="t" cx="370" cy="850" r="5"/>
+<polyline class="k" points="294,823 365,848"/>
+<polyline class="d" points="374,850 600,850"/>
+<text x="270" y="808" class="s" text-anchor="middle">COM</text>
+<text x="362" y="775" class="s" text-anchor="end">NO</text>
+<text x="380" y="843" class="s" text-anchor="start">NC</text>
+<text x="320" y="872" class="s" text-anchor="middle">Relais 2 (Blau)</text>
+<polyline class="f" points="180,880 600,880"/>
+<polyline class="k" points="180,910 600,910"/>
+<circle cx="500" cy="910" r="5"/>
+<polyline class="k" points="500,910 500,922"/>
+<polyline class="k" points="487,922 513,922"/>
+<polyline class="k" points="492,927 508,927"/>
+<polyline class="k" points="497,932 503,932"/>
+<text x="40" y="962" class="s" text-anchor="start">eigenes Dauerplus 24 V, nicht über S1!</text></svg>
