@@ -32,7 +32,7 @@ Gemessen 2026-12-29: Ruhepegel Blau 3,85 V, Senden und Empfangen ueber die 470 O
 - Schalter AUS: einmal `06 04/00`, dann `06 05/00` alle 1,1 s, bis die Heizung 2x "aus" meldet. Danach Blau zurueck ans Display, dann Selbstabschaltung.
 - Aus nach 15 s nicht bestaetigt: LED blinkt, der Nano sendet weiter und bleibt an.
 - Kommt die Spannung bei Schalter EIN wieder, startet die Heizung von selbst (`START_IF_ON_AT_BOOT`).
-- Das Display zeigt E003, solange Blau nicht verbunden ist. Offen: ob es sich nach dem Zurueckschalten selbst erholt.
+- Das Display zeigt E003, solange Blau nicht verbunden ist. Kommt Blau zurueck, verschwindet der Fehler von selbst (geprueft 2026-12-29).
 - Meldet die Heizung im Betrieb 3x hintereinander "aus" (eigene Abschaltung, Stoerung) oder antwortet 15 s nicht, geht der Nano in den Fehlerzustand (LED blinkt sehr schnell) und startet NICHT neu; Schalter aus/ein quittiert.
 - Der Nano wertet nur Byte [4] aus; Fehlercodes der Heizung sieht man weiterhin nur am BLE/Bedienteil.
 
